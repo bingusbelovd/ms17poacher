@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The BepInEx plugin: Harmony patches and run-time logic. -->
+  <PropertyGroup>
+    <AssemblyName>MS17Poacher</AssemblyName>
+    <RootNamespace>MS17Poacher</RootNamespace>
+    <GenerateModInfo>true</GenerateModInfo>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Runtime\Runtime.csproj" />
+    <BepInExReference Include="BepInEx;0Harmony" />
+    <GameReference Include="Assembly-CSharp;Rewired_Core;Mirage;UniTask;Newtonsoft.Json;UnityEngine;UnityEngine.CoreModule;UnityEngine.AssetBundleModule" />
+    <GameReference Include="UnityEngine.AudioModule;UnityEngine.ParticleSystemModule;UnityEngine.PhysicsModule;UnityEngine.UIModule;UnityEngine.UI;UnityEngine.VideoModule" />
+    <GameReference Include="Unity.RenderPipelines.Core.Runtime;Unity.RenderPipelines.Universal.Runtime" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="SpringGun\springgun_data.json" />
+  </ItemGroup>
+</Project>

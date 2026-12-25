@@ -1,0 +1,12 @@
+{
+  "id": "ms17poacher",
+  "name": "MS-17 Poacher",
+  "version": "1.1.0",
+  "author": "bingusmybeloved",
+  "guid": "bingusmybeloved.ms17poacher",
+  "namespace": "MS17Poacher",
+  "assetPrefix": "ms17poacher_",
+  "bundleName": "ms17poacher",
+  "gameDir": "",
+  "blueprinterVersion": "2.2.1"
+}
