@@ -21,13 +21,15 @@ namespace MS17Poacher
     /// <summary>
     /// Dropped, Unfolding, Working, Empty, Ended. Step says once, and only once, why the gun has to be ended; a gun that is already dead goes to Ended without a request.
     /// A gun whose time is up stops firing and waits for its own shells.
+    /// Placed: part of the mission, not dropped by a pilot. It has no time limit, may stand on an airfield, and goes only when it is shot or empty.
     /// </summary>
     internal sealed class GunState
     {
         private readonly float born;
+        private readonly bool placed;
         private float readyAt = -1f, quietSince = -1f, homeSince = -1f;
 
-        public GunState(float now) { born = now; }
+        public GunState(float now, bool placed = false) { born = now; this.placed = placed; }
 
         public GunPhase Phase { get; private set; } = GunPhase.Dropped;
         public GunEnd End { get; private set; }
@@ -59,7 +61,7 @@ namespace MS17Poacher
             if (f.OwnerLeft) return GunEnd.OwnerLeft;
             if (f.Replaced) return GunEnd.Replaced;
 
-            homeSince = f.Standing && f.AtHome ? homeSince < 0f ? f.Now : homeSince : -1f;
+            homeSince = f.Standing && f.AtHome && !placed ? homeSince < 0f ? f.Now : homeSince : -1f;
             if (homeSince >= 0f && f.Now - homeSince >= GunSettings.EndAtHomeAfter) return GunEnd.AtHome;
 
             if (!f.Standing) { if (Phase != GunPhase.Empty) Phase = GunPhase.Dropped; }
@@ -69,10 +71,10 @@ namespace MS17Poacher
                 Phase = GunPhase.Working;
                 if (readyAt < 0f) readyAt = f.Now;
             }
-            if (readyAt < 0f) return f.Now - born > GunSettings.SetDownLimit ? GunEnd.NeverStood : GunEnd.None;
+            if (readyAt < 0f) return !placed && f.Now - born > GunSettings.SetDownLimit ? GunEnd.NeverStood : GunEnd.None;
 
             if (f.Rounds <= 0) Phase = GunPhase.Empty;
-            Old = f.Now - readyAt > GunSettings.Life;
+            Old = !placed && f.Now - readyAt > GunSettings.Life;
             quietSince = f.Shells > 0 ? -1f : quietSince < 0f ? f.Now : quietSince;
             bool quiet = quietSince >= 0f && f.Now - quietSince >= GunSettings.EndAfterLastShell;
             if (Phase == GunPhase.Empty && quiet) return GunEnd.Empty;

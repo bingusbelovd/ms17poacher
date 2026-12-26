@@ -1,6 +1,7 @@
 using System;
 using System.Reflection;
 using HarmonyLib;
+using NuclearOption.MissionEditorScripts.Buttons;
 using NuclearOption.NetworkTransforms;
 using NuclearOption.SavedMission;
 using UnityEngine;
@@ -15,6 +16,24 @@ namespace MS17Poacher
     {
         private static bool Prepare() => SpringGun.On;
         private static void Prefix(Encyclopedia __instance) => SpringGun.Register(__instance);
+    }
+
+    /// <summary>The mission editor offers the gun under vehicles. The game makes that list once, when its tab for new units opens for the first time, and leaves hidden units out.</summary>
+    [HarmonyPatch(typeof(NewUnitPanel), "Awake")]
+    internal static class GunEditorPatch
+    {
+        private static bool Prepare() => SpringGun.On && GunNames.Hidden != null;
+        private static void Prefix() => GunFactory.Hide(false);
+        private static void Finalizer() => GunFactory.Hide(true);        // also after an error in the game's own code
+    }
+
+    /// <summary>A saved mission with the gun in it: the game does not make hidden units out of a mission.</summary>
+    [HarmonyPatch(typeof(Spawner), "TrySpawnSavedUnitInternal")]
+    internal static class GunMissionPatch
+    {
+        private static bool Prepare() => SpringGun.On && GunNames.Hidden != null;
+        private static void Prefix() => GunFactory.Hide(false);
+        private static void Finalizer() => GunFactory.Hide(true);
     }
 
     /// <summary>The prefab hangs below an inactive object, where the stock sum over the parts is 0.</summary>

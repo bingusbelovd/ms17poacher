@@ -20,7 +20,7 @@ namespace MS17Poacher
         private UnitPart hull;
         private Turret turret;
         private Player owner;
-        private bool hadOwner, replaced, saidDown;
+        private bool dropped, hadOwner, replaced, saidDown;
 
         private ImpactJudge judge = new ImpactJudge();
         private CarrierClear clear;
@@ -60,7 +60,13 @@ namespace MS17Poacher
             turret = GetComponentInChildren<Turret>(true);
             owner = vehicle.Networkowner;
             hadOwner = owner != null;
-            state = new GunState(Time.fixedTime);
+            state = new GunState(Time.fixedTime, !dropped);
+            if (!dropped)
+            {
+                // A mission maker put it there. It holds its place like one that a pilot has dropped, or the game would go on sending it to the enemy.
+                vehicle.SetHoldPosition(true);
+                Log.Event("gun_placed", "unit", vehicle.persistentID.Id, "name", vehicle.UniqueName, "side", Side != null ? Side.faction.factionName : "none");
+            }
             behindRise = BehindRise;
             step = Step;
             if (Live.Count == 0) ShellBook.Server.Sweep();
@@ -76,6 +82,7 @@ namespace MS17Poacher
         /// <summary>Inside the game's own spawn call, before any physics step (GunPatches, SpawnPatch).</summary>
         internal void Released(Unit carrier)
         {
+            dropped = true;
             Prepare();
             clear = new CarrierClear(vehicle, carrier);
             Log.Event("gun_released", "unit", vehicle.persistentID.Id, "owner", hadOwner);
@@ -160,10 +167,11 @@ namespace MS17Poacher
         private void Choose()
         {
             if (Side == null || turret == null) return;
-            if (!state.MayFire || home.Silent)
+            bool silent = dropped && home.Silent;               // near an own airfield only a dropped gun keeps still; where a mission maker wants one is his decision
+            if (!state.MayFire || silent)
             {
                 Aim(null);
-                if (home.Silent) Hold(HoldReason.NearAirfield);
+                if (silent) Hold(HoldReason.NearAirfield);
                 return;
             }
             Aircraft plane = owner != null ? owner.Aircraft : null;

@@ -33,6 +33,15 @@ namespace MS17Poacher
             if (!e.weaponMounts.Contains(Mount)) e.weaponMounts.Add(Mount);
         }
 
+        /// <summary>
+        /// Off for the length of one call of the game, then on again: the list of new vehicles in the mission editor, and the units of a saved mission (GunPatches.cs). Everybody else who asks finds the gun hidden:
+        /// encyclopedia, holds of transports, supplies of factories and ships. Without its model it stays hidden there too: a mission maker would place grey boxes.
+        /// </summary>
+        public static void Hide(bool on)
+        {
+            if (Ready && GunNames.Hidden != null && (on || GunModel.Real != null || GameManager.IsHeadless)) GunNames.Hidden.SetValue(Definition, on);
+        }
+
         private static T Find<T>(List<T> list, string key) where T : ScriptableObject, IHasJsonKey =>
             list.FirstOrDefault(x => x != null && x.JsonKey == key) ?? throw new InvalidOperationException($"the game has no {typeof(T).Name} {key} any more");
 
@@ -124,7 +133,7 @@ namespace MS17Poacher
             d.spawnOffset = new Vector3(0f, Data.pivotHeight, 0f);
             d.visibleRange = GunSettings.VisibleRange;
             d.CanSlingLoad = false;         // the hook does not ask for the owner
-            // The launcher is hidden from encyclopedia and mission editor (its private field "disabled"), and so is the gun: it belongs under an aircraft.
+            // The launcher is hidden from encyclopedia, transports and supplies (its private field "disabled"), and so is the gun: only a Poacher carries it. Hide lets the mission editor have it.
             return d;
         }
 

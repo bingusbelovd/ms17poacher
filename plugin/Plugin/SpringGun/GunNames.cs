@@ -62,6 +62,9 @@ namespace MS17Poacher
         /// <summary>Optional. The sound of a load that leaves its rail; without it the release is silent.</summary>
         public static readonly FieldInfo ReleaseSound = OptionalField(typeof(MountedUnit), "deploySound"), ReleaseVolume = OptionalField(typeof(MountedUnit), "deployVolume");
 
+        /// <summary>Optional. Without it the gun cannot be placed in the mission editor.</summary>
+        public static readonly FieldInfo Hidden = OptionalField(typeof(UnitDefinition), "disabled");
+
         /// <summary>Optional. Without it a team mate's move order makes the gun pause for some seconds.</summary>
         public static readonly MethodInfo MoveOrder = Optional(typeof(GroundVehicle), "UnitCommand_ProcessSetDestination");
         /// <summary>Optional; its name ends in a number that changes with the game. Without it the gun's lines to its owner appear in the chat, and not at all for somebody who switched the chat off.</summary>

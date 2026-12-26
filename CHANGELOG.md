@@ -1,5 +1,12 @@
 # Changes
 
+## 1.1.2
+- The camera no longer sticks out on top: it is now a flush window in the front spar. Cockpit view and handling stay the same
+
+## 1.1.1
+- The Spring Gun can be placed in the mission editor, under vehicles. A placed gun has no time limit and also fires near an airfield
+- Fixed: the lowered front wheels showed through the gun and other loads in the cockpit view
+
 ## 1.1.0
 - Cargo bay for up to four boxes of small missiles: AGM-13, AGM-14, AShM-18, AShM-30, IRM-S1 and the ADM-15 decoy
 - Three loads to drop: Light Munitions Container, Light Naval Container and Mk. 21 DDU. Ibis, Tarantula and Mercator carry them too

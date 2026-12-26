@@ -41,7 +41,7 @@ namespace MS17Poacher
             Renderer lidLook = GunModel.Look(names, GunFactory.Data.lid);
             lid = lidLook != null ? lidLook.transform : null;
             stood = vehicle.NetworknetworkStationary;
-            over = vehicle.disabled;                         // joined while it burns: nothing to show any more
+            over = vehicle.disabled || GameManager.gameState == GameState.Editor;      // joined while it burns, or deleted in the mission editor: nothing to show
             if (stood && lid != null) lid.gameObject.SetActive(false);
             lidGone = stood || lid == null;
 
