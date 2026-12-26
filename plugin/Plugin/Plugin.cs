@@ -4,7 +4,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using BepInEx;
+using BepInEx.Bootstrap;
 using HarmonyLib;
 using UnityEngine;
 
@@ -28,6 +30,7 @@ namespace MS17Poacher
             try { Log.Info("loaded", "components", ComponentAssembly().GetName().Name); }
             catch (Exception e) { Logger.LogError($"MS17Poacher.Runtime.dll could not be loaded, so components on the bundle's prefabs will be missing: {e.Message}"); }
 
+            Guard.Run("version_text", ReadableVersion);
             Harmony = new Harmony(ModInfo.Guid);
             foreach (Type type in Assembly.GetExecutingAssembly().GetTypes().Where(t => t.GetCustomAttributes(typeof(HarmonyPatch), false).Length > 0))
             {
@@ -36,6 +39,22 @@ namespace MS17Poacher
                 catch (Exception e) { Logger.LogError($"patch {type.Name} failed (game update?): {e.Message}"); }
             }
             StartCoroutine(WaitForBlueprinter());
+        }
+
+        /// <summary>
+        /// Blueprinter keeps the game's version text from its start and later compares it with the version each mod was made for. A mod that loads earlier may have added its own name to that text
+        /// ("0.35.4_some.mod-v1.0", the usual way to keep modded lobbies apart). That is no number any more, and Blueprinter then calls every mod outdated. Here the number alone goes back in;
+        /// mods that were really made for another version of the game are still listed.
+        /// </summary>
+        private static void ReadableVersion()
+        {
+            if (!Chainloader.PluginInfos.TryGetValue("com.nikkorap.blueprinter", out PluginInfo blueprinter) || blueprinter.Instance == null) return;
+            FieldInfo field = blueprinter.Instance.GetType().GetField("GameVersion", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            if (field?.GetValue(blueprinter.Instance) is not string text) return;
+            string number = Regex.Match(text, @"^\d+(\.\d+){1,3}").Value;
+            if (number.Length == 0 || number == text) return;
+            field.SetValue(blueprinter.Instance, number);
+            Log.Info("version_text", "was", text, "now", number);
         }
 
         /// <summary>Has this mod's patch of a method been put on? A game update that renames one leaves only an error line in the log, and what needs the patch has to switch itself off.</summary>
@@ -151,7 +170,7 @@ namespace MS17Poacher
         private static void OnBundleReady()
         {
             string game = typeof(Aircraft).Module.ModuleVersionId.ToString();
-            if (ModInfo.GameMvid.Length > 0 && ModInfo.GameMvid != game) Log.Warn("game_code_changed", "game", Application.version, "note", "this version of the mod was built against another build of the game");
+            if (ModInfo.GameMvid.Length > 0 && ModInfo.GameMvid != game) Log.Info("other_game_build", "id", game);          // for reading logs only: every patch and every platform has its own, and the mod runs on them
             if (!ModAssets.Find()) { Log.Error("bundle_missing", "bundle", ModInfo.Bundle); return; }
             int problems = ModAssets.CheckRegistry();
 

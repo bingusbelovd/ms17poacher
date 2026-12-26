@@ -1,5 +1,9 @@
 # Changes
 
+## 1.1.3
+- Fixed: Blueprinter could list the mod as outdated on a current game when another mod had changed the game's version text
+- Fixed: a needless warning in the log about another build of the game
+
 ## 1.1.2
 - The camera no longer sticks out on top: it is now a flush window in the front spar. Cockpit view and handling stay the same
 

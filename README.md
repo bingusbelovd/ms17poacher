@@ -43,7 +43,7 @@ All four are in the mission editor.
 
 1. Install BepInEx 5 (Windows x64), start the game once.
 2. Put Blueprinter 2.2.1 or newer in `BepInEx/plugins`.
-3. Unpack `MS17Poacher_1.1.2.zip` into an empty `BepInEx/plugins/MS17Poacher`.
+3. Unpack `MS17Poacher_1.1.3.zip` into an empty `BepInEx/plugins/MS17Poacher`.
 
 For Nuclear Option 0.35. In multiplayer all need the same version of both mods.
 
